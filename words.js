@@ -13031,5 +13031,191 @@ window.VOCAB_BATCHES = [
       "sourceLine": 1126
     }
   ]
+},
+{
+  "id": "added-15-20261124",
+  "source": "단어목록(5).txt",
+  "words": [
+    {
+      "id": 1080,
+      "kanji": "頼もしい",
+      "furigana": "たのもしい",
+      "meaning": "믿음직스럽다",
+      "example": "彼はとても頼もしい先輩だ。",
+      "translation": "그는 매우 믿음직스러운 선배다.",
+      "note": "",
+      "sourceRomaji": "tanomosii",
+      "sourceMeaning": "믿음직스럽다",
+      "sourceLine": 1129
+    },
+    {
+      "id": 1081,
+      "kanji": "引き落とす",
+      "furigana": "ひきおとす",
+      "meaning": "자동이체하다",
+      "example": "電気代は毎月口座から引き落とされる。",
+      "translation": "전기요금은 매달 계좌에서 자동으로 빠져나간다.",
+      "note": "요금 등을 계좌에서 자동으로 인출한다는 뜻입니다. 「口座から引き落とす」처럼 씁니다.",
+      "sourceRomaji": "hikiotosu",
+      "sourceMeaning": "자동이체하다",
+      "sourceLine": 1130
+    },
+    {
+      "id": 1082,
+      "kanji": "飛び込む",
+      "furigana": "とびこむ",
+      "meaning": "뛰어들다",
+      "example": "彼はプールに飛び込んだ。",
+      "translation": "그는 수영장에 뛰어들었다.",
+      "note": "",
+      "sourceRomaji": "tobikomu",
+      "sourceMeaning": "뛰어들다",
+      "sourceLine": 1131
+    },
+    {
+      "id": 1083,
+      "kanji": "プール",
+      "furigana": "ぷーる",
+      "meaning": "수영장",
+      "example": "夏はプールで泳ぐ。",
+      "translation": "여름에는 수영장에서 수영한다.",
+      "note": "",
+      "sourceRomaji": "pu-ru",
+      "sourceMeaning": "수영장",
+      "sourceLine": 1132
+    },
+    {
+      "id": 1084,
+      "kanji": "ごとに",
+      "furigana": "ごとに",
+      "meaning": "마다",
+      "example": "電車は十分ごとに来る。",
+      "translation": "전철은 10분마다 온다.",
+      "note": "명사나 동사 기본형 뒤에 붙어 ‘~마다’라는 뜻을 나타냅니다.",
+      "sourceRomaji": "gotoni",
+      "sourceMeaning": "마다",
+      "sourceLine": 1133
+    },
+    {
+      "id": 1085,
+      "kanji": "ことはない",
+      "furigana": "ことはない",
+      "meaning": "~할 필요는 없다",
+      "example": "そんなに心配することはない。",
+      "translation": "그렇게 걱정할 필요는 없다.",
+      "note": "「동사 기본형＋ことはない」는 ‘~할 필요는 없다’라는 뜻입니다.",
+      "sourceRomaji": "kotowanai",
+      "sourceMeaning": "~할 필요는 없다",
+      "sourceLine": 1134
+    },
+    {
+      "id": 1086,
+      "kanji": "すぐ",
+      "furigana": "すぐ",
+      "meaning": "곧, 바로, 즉시, 당장 (시간, 거리에서)",
+      "example": "駅はすぐそこです。",
+      "translation": "역은 바로 저기예요.",
+      "note": "시간적으로 ‘곧·즉시’, 거리상으로 ‘바로 가까이’를 나타냅니다.",
+      "sourceRomaji": "sugu",
+      "sourceMeaning": "곧, 바로, 즉시, 당장 (시간, 거리에서)",
+      "sourceLine": 1135
+    },
+    {
+      "id": 1087,
+      "kanji": "幾つ",
+      "furigana": "いくつ",
+      "meaning": "몇 가지",
+      "example": "質問はいくつありますか。",
+      "translation": "질문은 몇 가지 있나요?",
+      "note": "보통 「いくつ」로 씁니다. 개수·종류·나이를 물을 때 쓰며, 문맥에 따라 ‘몇 개·몇 가지·몇 살’로 해석합니다.",
+      "sourceRomaji": "ikutsu",
+      "sourceMeaning": "몇 가지",
+      "sourceLine": 1136
+    },
+    {
+      "id": 1088,
+      "kanji": "繋がる",
+      "furigana": "つながる",
+      "meaning": "이어지다",
+      "example": "この道は駅につながっている。",
+      "translation": "이 길은 역으로 이어져 있다.",
+      "note": "히라가나 「つながる」로도 많이 씁니다.",
+      "sourceRomaji": "tsunagaru",
+      "sourceMeaning": "이어지다",
+      "sourceLine": 1137
+    },
+    {
+      "id": 1089,
+      "kanji": "～分",
+      "furigana": "～ぶん",
+      "meaning": "~하는 만큼",
+      "example": "頑張った分、うれしさも大きい。",
+      "translation": "노력한 만큼 기쁨도 크다.",
+      "note": "여기서 「分（ぶん）」은 분량이나 정도를 뜻하며, ‘~한 만큼’으로 해석합니다.",
+      "sourceRomaji": "~bun",
+      "sourceMeaning": "~하는 만큼",
+      "sourceLine": 1138
+    },
+    {
+      "id": 1090,
+      "kanji": "行ってきます",
+      "furigana": "いってきます",
+      "meaning": "다녀오겠습니다",
+      "example": "「行ってきます」と言って、家を出た。",
+      "translation": "“다녀오겠습니다”라고 말하고 집을 나섰다.",
+      "note": "외출할 때 돌아올 것을 전제로 하는 인사입니다.",
+      "sourceRomaji": "ittekimasu",
+      "sourceMeaning": "다녀오겠습니다",
+      "sourceLine": 1139
+    },
+    {
+      "id": 1091,
+      "kanji": "行ってらっしゃい",
+      "furigana": "いってらっしゃい",
+      "meaning": "잘 다녀와",
+      "example": "母は「行ってらっしゃい」と言った。",
+      "translation": "어머니는 “잘 다녀와”라고 말씀하셨다.",
+      "note": "외출하는 사람을 배웅할 때 하는 인사입니다.",
+      "sourceRomaji": "itterasshai",
+      "sourceMeaning": "잘 다녀와",
+      "sourceLine": 1140
+    },
+    {
+      "id": 1092,
+      "kanji": "お帰り（なさい）",
+      "furigana": "おかえり（なさい）",
+      "meaning": "어서 와",
+      "example": "「ただいま」「お帰りなさい」",
+      "translation": "“다녀왔습니다.” “어서 와요.”",
+      "note": "돌아온 사람에게 하는 인사입니다. 친한 사이에서는 「お帰り」라고도 합니다.",
+      "sourceRomaji": "okaeri(nasai)",
+      "sourceMeaning": "어서 와",
+      "sourceLine": 1141
+    },
+    {
+      "id": 1093,
+      "kanji": "憎い",
+      "furigana": "にくい",
+      "meaning": "밉다",
+      "example": "ひどいことを言った彼が憎い。",
+      "translation": "심한 말을 한 그가 밉다.",
+      "note": "‘밉다·증오스럽다’라는 뜻의 형용사입니다. ‘~하기 어렵다’라는 「동사 ます형 어간＋にくい」와 구별합니다.",
+      "sourceRomaji": "nikui",
+      "sourceMeaning": "밉다",
+      "sourceLine": 1142
+    },
+    {
+      "id": 1094,
+      "kanji": "明後日",
+      "furigana": "あさって",
+      "meaning": "모레",
+      "example": "明後日は休みです。",
+      "translation": "모레는 쉬는 날이에요.",
+      "note": "",
+      "sourceRomaji": "asatte",
+      "sourceMeaning": "모레",
+      "sourceLine": 1143
+    }
+  ]
 }
 ];
