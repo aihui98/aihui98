@@ -13499,5 +13499,155 @@ window.VOCAB_BATCHES = [
       "sourceLine": 1168
     }
   ]
+},
+{
+  "id": "added-12-20261128",
+  "source": "단어목록(7).txt",
+  "words": [
+    {
+      "id": 1118,
+      "kanji": "支度",
+      "furigana": "したく",
+      "meaning": "준비, 채비",
+      "example": "出かける支度をしている。",
+      "translation": "외출할 준비를 하고 있다.",
+      "note": "",
+      "sourceRomaji": "sitaku",
+      "sourceMeaning": "준비, 채비",
+      "sourceLine": 1172
+    },
+    {
+      "id": 1119,
+      "kanji": "連れる",
+      "furigana": "つれる",
+      "meaning": "동반하다",
+      "example": "弟を映画館に連れていった。",
+      "translation": "남동생을 영화관에 데리고 갔다.",
+      "note": "「人を連れていく」는 사람을 데리고 가다, 「人を連れてくる」는 사람을 데리고 오다라는 뜻입니다.",
+      "sourceRomaji": "tsureru",
+      "sourceMeaning": "동반하다",
+      "sourceLine": 1173
+    },
+    {
+      "id": 1120,
+      "kanji": "利口な",
+      "furigana": "りこうな",
+      "meaning": "머리가 좋은",
+      "example": "あの子は利口な子だ。",
+      "translation": "저 아이는 영리한 아이다.",
+      "note": "「利口」는 나형용사입니다. 명사를 꾸밀 때 「利口な」로 씁니다.",
+      "sourceRomaji": "rikouna",
+      "sourceMeaning": "머리가 좋은",
+      "sourceLine": 1174
+    },
+    {
+      "id": 1121,
+      "kanji": "揃える",
+      "furigana": "そろえる",
+      "meaning": "가지런히 하다",
+      "example": "玄関で靴を揃えた。",
+      "translation": "현관에서 신발을 가지런히 놓았다.",
+      "note": "여기서는 모양이나 방향을 가지런히 맞춘다는 뜻입니다. 기존 목록의 ‘갖추다·빠짐없이 준비하다’ 용법과 함께 익히세요.",
+      "sourceRomaji": "soroeru",
+      "sourceMeaning": "가지런히 하다",
+      "sourceLine": 1175
+    },
+    {
+      "id": 1122,
+      "kanji": "取り上げる",
+      "furigana": "とりあげる",
+      "meaning": "다루다, 압수하다, 채택하다",
+      "example": "授業で環境問題を取り上げた。",
+      "translation": "수업에서 환경 문제를 다뤘다.",
+      "note": "「携帯を取り上げる」는 휴대전화를 압수한다는 뜻이고, 「意見を取り上げる」는 의견을 받아들여 다루거나 채택한다는 뜻입니다.",
+      "sourceRomaji": "toriageru",
+      "sourceMeaning": "다루다, 압수하다, 채택하다",
+      "sourceLine": 1176
+    },
+    {
+      "id": 1123,
+      "kanji": "うまくいく",
+      "furigana": "うまくいく",
+      "meaning": "잘 되다",
+      "example": "計画がうまくいった。",
+      "translation": "계획이 잘 진행됐다.",
+      "note": "",
+      "sourceRomaji": "umakuiku",
+      "sourceMeaning": "잘 되다",
+      "sourceLine": 1177
+    },
+    {
+      "id": 1124,
+      "kanji": "叶う",
+      "furigana": "かなう",
+      "meaning": "이루어지다",
+      "example": "子どものころからの夢がかなった。",
+      "translation": "어릴 때부터 품어 온 꿈이 이루어졌다.",
+      "note": "꿈이나 소원이 이루어질 때 쓰는 「かなう」는 「叶う」로 씁니다.",
+      "sourceRomaji": "kanau",
+      "sourceMeaning": "이루어지다",
+      "sourceLine": 1178
+    },
+    {
+      "id": 1125,
+      "kanji": "現金",
+      "furigana": "げんきん",
+      "meaning": "현금",
+      "example": "現金で払います。",
+      "translation": "현금으로 낼게요.",
+      "note": "",
+      "sourceRomaji": "genkin",
+      "sourceMeaning": "현금",
+      "sourceLine": 1179
+    },
+    {
+      "id": 1126,
+      "kanji": "～ぶり",
+      "furigana": "～ぶり",
+      "meaning": "~만에",
+      "example": "三年ぶりに友達に会った。",
+      "translation": "3년 만에 친구를 만났다.",
+      "note": "기간 뒤에 붙어 얼마 만에 다시 일어나는지를 나타냅니다. 「三年ぶりに会う」「三年ぶりの再会」처럼 씁니다.",
+      "sourceRomaji": "~buri",
+      "sourceMeaning": "~만에",
+      "sourceLine": 1180
+    },
+    {
+      "id": 1127,
+      "kanji": "セーター",
+      "furigana": "せーたー",
+      "meaning": "스웨터",
+      "example": "寒いので、セーターを着た。",
+      "translation": "추워서 스웨터를 입었다.",
+      "note": "",
+      "sourceRomaji": "se-ta-",
+      "sourceMeaning": "스웨터",
+      "sourceLine": 1181
+    },
+    {
+      "id": 1128,
+      "kanji": "ぶつぶつ",
+      "furigana": "ぶつぶつ",
+      "meaning": "중얼중얼",
+      "example": "彼はぶつぶつ文句を言っていた。",
+      "translation": "그는 중얼중얼 불평하고 있었다.",
+      "note": "낮은 목소리로 중얼거리는 모습이며, 불평할 때 자주 씁니다.",
+      "sourceRomaji": "butsubutsu",
+      "sourceMeaning": "중얼중얼",
+      "sourceLine": 1182
+    },
+    {
+      "id": 1129,
+      "kanji": "はきはき",
+      "furigana": "はきはき",
+      "meaning": "또박또박",
+      "example": "面接では、はきはきと答えた。",
+      "translation": "면접에서는 또박또박 대답했다.",
+      "note": "말이나 태도가 분명하고 시원시원한 모습을 나타냅니다.",
+      "sourceRomaji": "hakihaki",
+      "sourceMeaning": "또박또박",
+      "sourceLine": 1183
+    }
+  ]
 }
 ];
