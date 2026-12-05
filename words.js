@@ -13649,5 +13649,119 @@ window.VOCAB_BATCHES = [
       "sourceLine": 1183
     }
   ]
+},
+{
+  "id": "added-9-20261205",
+  "source": "단어목록(8).txt",
+  "words": [
+    {
+      "id": 1130,
+      "kanji": "ついに",
+      "furigana": "ついに",
+      "meaning": "마침내, 결국",
+      "example": "ついに試験が終わった。",
+      "translation": "마침내 시험이 끝났다.",
+      "note": "오랫동안 기다리거나 어떤 과정을 거친 끝에 결과에 이르렀음을 나타냅니다.",
+      "sourceRomaji": "tsuini",
+      "sourceMeaning": "마침내, 결국",
+      "sourceLine": 1186
+    },
+    {
+      "id": 1131,
+      "kanji": "投票",
+      "furigana": "とうひょう",
+      "meaning": "투표",
+      "example": "選挙で投票した。",
+      "translation": "선거에서 투표했다.",
+      "note": "",
+      "sourceRomaji": "touhyou",
+      "sourceMeaning": "투표",
+      "sourceLine": 1187
+    },
+    {
+      "id": 1132,
+      "kanji": "取引先",
+      "furigana": "とりひきさき",
+      "meaning": "거래처",
+      "example": "明日は取引先を訪問する。",
+      "translation": "내일은 거래처를 방문한다.",
+      "note": "",
+      "sourceRomaji": "torihikisaki",
+      "sourceMeaning": "거래처",
+      "sourceLine": 1188
+    },
+    {
+      "id": 1133,
+      "kanji": "だっけ",
+      "furigana": "だっけ",
+      "meaning": "~였더라?",
+      "example": "明日の会議は何時からだっけ。",
+      "translation": "내일 회의는 몇 시부터였더라?",
+      "note": "알고 있던 내용을 떠올리거나 확인하는 구어 표현입니다. 명사 뒤에는 「だっけ」, 동사·い형용사 뒤에는 「っけ」가 붙습니다. 「だっけ」가 항상 과거 사실을 뜻하는 것은 아닙니다.",
+      "sourceRomaji": "dakke",
+      "sourceMeaning": "~였더라?",
+      "sourceLine": 1189
+    },
+    {
+      "id": 1134,
+      "kanji": "育児",
+      "furigana": "いくじ",
+      "meaning": "육아",
+      "example": "夫婦で協力して育児をしている。",
+      "translation": "부부가 협력해서 육아를 하고 있다.",
+      "note": "",
+      "sourceRomaji": "ikuji",
+      "sourceMeaning": "육아",
+      "sourceLine": 1190
+    },
+    {
+      "id": 1135,
+      "kanji": "電源",
+      "furigana": "でんげん",
+      "meaning": "전원",
+      "example": "パソコンの電源を入れた。",
+      "translation": "컴퓨터의 전원을 켰다.",
+      "note": "원문 뜻: 콘센트. 「電源」은 ‘전원’이고, 벽 등에 있는 콘센트는 「コンセント」입니다. 「電源を入れる／切る」는 전원을 켜다／끄다라는 뜻입니다.",
+      "sourceRomaji": "dengen",
+      "sourceMeaning": "콘센트",
+      "sourceLine": 1191
+    },
+    {
+      "id": 1136,
+      "kanji": "打ち合わせ",
+      "furigana": "うちあわせ",
+      "meaning": "협의",
+      "example": "会議の前に短い打ち合わせをした。",
+      "translation": "회의 전에 짧게 사전 협의를 했다.",
+      "note": "일을 진행하기 전에 내용이나 방법을 상의하는 것을 말합니다. ‘사전 협의·업무 미팅’으로도 해석합니다.",
+      "sourceRomaji": "uchiawase",
+      "sourceMeaning": "협의",
+      "sourceLine": 1192
+    },
+    {
+      "id": 1137,
+      "kanji": "穏やかな",
+      "furigana": "おだやかな",
+      "meaning": "차분한",
+      "example": "彼は穏やかな人だ。",
+      "translation": "그는 차분한 사람이다.",
+      "note": "「穏やか」는 나형용사로, 사람의 성격이나 날씨·바다 등이 온화하고 잔잔한 상태를 나타냅니다.",
+      "sourceRomaji": "odayakana",
+      "sourceMeaning": "차분한",
+      "sourceLine": 1193
+    },
+    {
+      "id": 1138,
+      "kanji": "次第に",
+      "furigana": "しだいに",
+      "meaning": "점차, 서서히",
+      "example": "雨は次第に弱くなった。",
+      "translation": "비는 점차 약해졌다.",
+      "note": "",
+      "sourceRomaji": "sidaini",
+      "sourceMeaning": "점차, 서서히",
+      "sourceLine": 1194
+    }
+  ]
 }
 ];
