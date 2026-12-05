@@ -1,14 +1,24 @@
-/* 화면 코드. 단어 추가는 words.js에서만 합니다. */
+/* 공통 화면 코드. 단어 추가는 words-n3.js 또는 words-n2.js에서만 합니다. */
 (function () {
   'use strict';
   const PAGE_SIZE = 30;
+  const fields = ['kanji', 'furigana', 'meaning', 'example', 'translation'];
+  const labels = {kanji:'한자', furigana:'후리가나', meaning:'뜻', example:'예문', translation:'예문 해석'};
+  const visible = {kanji:true, furigana:true, meaning:true, example:true, translation:true};
+  const notebooks = {
+    n3: {label:'JLPT N3', file:'words-n3.js', global:'VOCAB_N3_BATCHES'},
+    n2: {label:'JLPT N2', file:'words-n2.js', global:'VOCAB_N2_BATCHES'}
+  };
+  const app = document.getElementById('app');
+  const controls = document.getElementById('controls');
+
   function makeDays(batches) {
     const days = [];
     const allWords = [];
     for (const batch of batches) {
       for (const word of batch.words) allWords.push(word);
     }
-    // 추가 파일의 경계와 관계없이 마지막 Day부터 30개를 채웁니다.
+    // TXT/묶음의 경계와 관계없이 마지막 Day부터 채웁니다. 원본은 변경하지 않습니다.
     for (let i = 0; i < allWords.length; i += PAGE_SIZE) {
       const words = allWords.slice(i, i + PAGE_SIZE);
       days.push({number: days.length + 1, start: i + 1,
@@ -16,14 +26,62 @@
     }
     return days;
   }
-  // 데이터 분할 검증 및 향후 데이터 추가 시 사용하는 작은 순수 함수.
-  window.Vocab = {makeDays: makeDays};
-  const app = document.getElementById('app');
-  const controls = document.getElementById('controls');
-  const fields = ['kanji', 'furigana', 'meaning', 'example', 'translation'];
-  const labels = {kanji:'한자', furigana:'후리가나', meaning:'뜻', example:'예문', translation:'예문 해석'};
-  const visible = {kanji:true, furigana:true, meaning:true, example:true, translation:true};
-  const batches = window.VOCAB_BATCHES;
+
+  function validateBatches(batches) {
+    if (!Array.isArray(batches)) return '단어 데이터 배열이 없거나 형식이 잘못되었습니다.';
+    let expectedId = 1;
+    const batchIds = new Set();
+    for (let i = 0; i < batches.length; i++) {
+      const batch = batches[i];
+      if (!batch || typeof batch !== 'object' || Array.isArray(batch) || !Array.isArray(batch.words)) {
+        return (i + 1) + '번째 묶음의 words가 배열이 아닙니다.';
+      }
+      if (typeof batch.id !== 'string' || !batch.id.trim() || batchIds.has(batch.id)) {
+        return (i + 1) + '번째 묶음의 id가 없거나 중복되었습니다.';
+      }
+      batchIds.add(batch.id);
+      if (batch.source !== undefined && typeof batch.source !== 'string') {
+        return (i + 1) + '번째 묶음의 source는 문자열이어야 합니다.';
+      }
+      for (const word of batch.words) {
+        if (!word || typeof word !== 'object' || Array.isArray(word)) {
+          return expectedId + '번째 단어의 형식이 잘못되었습니다.';
+        }
+        if (!Number.isSafeInteger(word.id) || word.id !== expectedId) {
+          return expectedId + '번째 단어의 id를 확인해 주세요. 각 등급은 1번부터 중복·누락 없이 이어져야 합니다.';
+        }
+        for (const field of fields) {
+          if (typeof word[field] !== 'string' || !word[field].trim()) {
+            return word.id + '번 단어의 ' + labels[field] + ' 항목이 비어 있거나 문자열이 아닙니다.';
+          }
+        }
+        for (const field of ['note', 'sourceRomaji', 'sourceMeaning']) {
+          if (word[field] !== undefined && typeof word[field] !== 'string') {
+            return word.id + '번 단어의 ' + field + ' 항목은 문자열이어야 합니다.';
+          }
+        }
+        if (word.sourceLine !== undefined && (!Number.isSafeInteger(word.sourceLine) || word.sourceLine < 1)) {
+          return word.id + '번 단어의 sourceLine은 양의 정수여야 합니다.';
+        }
+        expectedId++;
+      }
+    }
+    // [] 또는 words: []는 오류가 아닙니다. 고정 총 개수 검증은 하지 않습니다.
+    return null;
+  }
+
+  function parseRoute(hash) {
+    const legacy = /^#day-([1-9]\d*)$/.exec(hash);
+    if (legacy) return {level:'n3', day:Number(legacy[1])};
+    const match = /^#(n3|n2)(?:\/day-([1-9]\d*))?$/.exec(hash);
+    if (match) return {level:match[1], day:match[2] ? Number(match[2]) : null};
+    const parent = /^#(n3|n2)(?:\/|$)/.exec(hash);
+    return {level:parent ? parent[1] : null, day:null};
+  }
+
+  // 기존 makeDays API를 유지하며 데이터/URL 검증에도 사용할 수 있게 합니다.
+  window.Vocab = {makeDays:makeDays, validateBatches:validateBatches, parseRoute:parseRoute};
+
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -35,22 +93,58 @@
     node.href = href;
     return node;
   }
-  function showError() {
-    app.replaceChildren(el('p', 'error', '단어 데이터를 읽지 못했습니다. 압축을 모두 푼 뒤 index.html과 words.js가 같은 폴더에 있는지 확인해 주세요.'));
+  function intro(title, eyebrow) {
+    const node = el('section', 'intro');
+    node.appendChild(el('div', 'eyebrow', eyebrow || 'MY JAPANESE NOTEBOOK'));
+    node.appendChild(el('h1', '', title));
+    return node;
   }
-  if (!Array.isArray(batches) || !batches.length || batches.some(function (batch) {
-    return !Array.isArray(batch.words) || batch.words.some(function (word) {
-      return fields.some(function (field) { return typeof word[field] !== 'string' || !word[field].trim(); });
-    });
-  })) { showError(); return; }
-  const days = makeDays(batches);
-  if (!days.length) { showError(); return; }
-  const total = days[days.length - 1].end;
-  const expectedCount = Number(app.dataset.expectedCount || 0);
-  if (expectedCount && total !== expectedCount) {
+  function selectionCard(label, detail, href) {
+    const card = link('', href, 'day-link');
+    const description = el('span');
+    description.appendChild(el('span', 'day-label', label));
+    description.appendChild(el('span', 'day-range', detail));
+    card.appendChild(description);
+    const arrow = el('span', 'arrow', '↗');
+    arrow.setAttribute('aria-hidden', 'true');
+    card.appendChild(arrow);
+    return card;
+  }
+  function showHome() {
     controls.hidden = true;
-    app.replaceChildren(el('p', 'error', '단어 데이터가 이 페이지의 버전과 맞지 않습니다. 필요한 단어는 ' + expectedCount + '개인데 현재 ' + total + '개를 읽었습니다. 업데이트 ZIP의 index.html, words.js, app.js, style.css를 같은 폴더에 교체한 뒤 새로고침해 주세요.'));
-    return;
+    const heading = intro('오늘도, 한 단어씩.');
+    heading.appendChild(el('p', '', '공부할 단어장을 골라 주세요.'));
+    const list = el('nav', 'day-list level-list');
+    list.setAttribute('aria-label', 'JLPT 등급 선택');
+    Object.keys(notebooks).forEach(function (level) {
+      const book = notebooks[level];
+      const detail = book.error ? '데이터를 확인해 주세요' : '총 ' + book.total + '개 · ' + book.days.length + ' Days';
+      list.appendChild(selectionCard(book.label, detail, '#' + level));
+    });
+    app.replaceChildren(heading, list);
+    document.title = '일본어 단어장';
+  }
+  function showList(level) {
+    controls.hidden = true;
+    const book = notebooks[level];
+    const heading = intro(book.label);
+    heading.prepend(link('← 단어장 선택', '#', 'back-link'));
+    if (book.error) {
+      const message = el('p', 'error', book.file + ': ' + book.error);
+      message.setAttribute('role', 'alert');
+      heading.appendChild(message);
+      app.replaceChildren(heading);
+    } else {
+      heading.appendChild(el('p', '', '총 ' + book.total + '개 · ' + book.days.length + ' Days'));
+      heading.appendChild(el('p', '', book.days.length ? 'Day를 고르고, 원하는 항목을 가리며 읽어 보세요.' : '아직 등록된 단어가 없습니다.'));
+      const list = el('nav', 'day-list');
+      list.setAttribute('aria-label', book.label + ' 전체 Day 목록');
+      book.days.forEach(function (day) {
+        list.appendChild(selectionCard('Day ' + day.number, day.start + '–' + day.end + ' · ' + day.words.length + '개', '#' + level + '/day-' + day.number));
+      });
+      app.replaceChildren(heading, list);
+    }
+    document.title = book.label + ' · 일본어 단어장';
   }
   function maskField(node, field) {
     const masked = !visible[field];
@@ -72,44 +166,25 @@
     maskField(node, field);
     return node;
   }
-  function nav(day, bottom) {
+  function nav(level, day, bottom) {
+    const days = notebooks[level].days;
+    const prefix = '#' + level + '/day-';
     const wrapper = el('div', bottom ? 'bottom-nav' : '');
     const node = el('nav', 'day-nav');
     node.setAttribute('aria-label', bottom ? '아래 Day 이동' : '위 Day 이동');
-    node.appendChild(day.number > 1 ? link('← 이전', '#day-' + (day.number - 1)) : el('span', 'disabled', '← 이전'));
+    node.appendChild(day.number > 1 ? link('← 이전', prefix + (day.number - 1)) : el('span', 'disabled', '← 이전'));
     node.appendChild(el('span', 'day-position', 'Day ' + day.number + ' / ' + days.length));
-    node.appendChild(day.number < days.length ? link('다음 →', '#day-' + (day.number + 1)) : el('span', 'disabled', '다음 →'));
+    node.appendChild(day.number < days.length ? link('다음 →', prefix + (day.number + 1)) : el('span', 'disabled', '다음 →'));
     wrapper.appendChild(node);
-    if (bottom) wrapper.appendChild(link('전체 Day 목록', '#', 'list-return'));
+    if (bottom) wrapper.appendChild(link(notebooks[level].label + ' 전체 Day 목록', '#' + level, 'list-return'));
     return wrapper;
   }
-  function showList() {
-    controls.hidden = true;
-    const intro = el('section', 'intro');
-    intro.appendChild(el('div', 'eyebrow', 'MY JAPANESE NOTEBOOK'));
-    intro.appendChild(el('h1', '', '오늘도, 한 단어씩.'));
-    intro.appendChild(el('p', '', '총 ' + total + '개 · ' + days.length + ' Days'));
-    intro.appendChild(el('p', '', 'Day를 고르고, 원하는 항목을 가리며 읽어 보세요.'));
-    const list = el('nav', 'day-list');
-    list.setAttribute('aria-label', '전체 Day 목록');
-    days.forEach(function (day) {
-      const a = link('', '#day-' + day.number, 'day-link');
-      const description = el('span');
-      description.appendChild(el('span', 'day-label', 'Day ' + day.number));
-      description.appendChild(el('span', 'day-range', day.start + '–' + day.end + ' · ' + day.words.length + '개'));
-      a.appendChild(description);
-      const arrow = el('span', 'arrow', '↗');
-      arrow.setAttribute('aria-hidden','true');
-      a.appendChild(arrow);
-      list.appendChild(a);
-    });
-    app.replaceChildren(intro, list);
-    document.title = '일본어 단어장';
-  }
-  function showDay(day) {
+  function showDay(level, day) {
+    const book = notebooks[level];
     controls.hidden = false;
+    controls.setAttribute('aria-label', book.label + ' 단어 표시 설정');
     const heading = el('section', 'study-heading');
-    heading.appendChild(link('← 전체 Day 목록', '#', 'back-link'));
+    heading.appendChild(link('← ' + book.label + ' 전체 Day 목록', '#' + level, 'back-link'));
     const row = el('div', 'day-title-row');
     row.appendChild(el('h1', '', 'Day ' + day.number));
     row.appendChild(el('p', '', day.start + '–' + day.end + ' · ' + day.words.length + '개'));
@@ -126,17 +201,33 @@
       card.appendChild(examples);
       list.appendChild(card);
     });
-    app.replaceChildren(heading, nav(day, false), list, nav(day, true));
-    document.title = 'Day ' + day.number + ' · 일본어 단어장';
+    app.replaceChildren(heading, nav(level, day, false), list, nav(level, day, true));
+    document.title = 'Day ' + day.number + ' · ' + book.label + ' · 일본어 단어장';
   }
   function render(moveFocus) {
-    const match = /^#day-([1-9]\d*)$/.exec(window.location.hash);
-    const day = match && days[Number(match[1]) - 1];
-    if (day) showDay(day); else showList();
+    const route = parseRoute(window.location.hash);
+    let canonical = '#';
+    if (route.level) {
+      const book = notebooks[route.level];
+      const day = !book.error && Number.isSafeInteger(route.day) && book.days[route.day - 1];
+      canonical += route.level;
+      if (day) {
+        canonical += '/day-' + day.number;
+        showDay(route.level, day);
+      } else showList(route.level);
+    } else showHome();
+    // 이전 #day-N 링크와 존재하지 않는 Day는 기록을 늘리지 않고 정상 경로로 정리합니다.
+    if (window.location.hash !== canonical && !(canonical === '#' && !window.location.hash)) {
+      try { window.history.replaceState(null, '', canonical); } catch (error) {
+        // 일부 로컬 파일 브라우저는 replaceState를 제한합니다. 표시 자체는 계속 가능합니다.
+      }
+    }
     if (moveFocus) {
       const heading = app.querySelector('h1');
-      heading.tabIndex = -1;
-      heading.focus({preventScroll:true});
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({preventScroll:true});
+      }
     }
     window.scrollTo(0, 0);
   }
@@ -149,6 +240,43 @@
       app.querySelectorAll('.field[data-field="' + field + '"]').forEach(function (node) { maskField(node, field); });
     });
   });
-  window.addEventListener('hashchange', function () { render(true); });
-  render(false);
+
+  function loadNotebook(book, revision) {
+    return new Promise(function (resolve) {
+      const script = document.createElement('script');
+      // 새로고침마다 데이터 URL을 갱신합니다. 데이터만 교체해도 이전 브라우저 캐시를 피합니다.
+      // 상대 경로 + 일반 script를 사용하므로 GitHub Pages 하위 경로와 file:// 모두 지원합니다.
+      const url = new URL(book.file, document.baseURI);
+      url.searchParams.set('v', revision);
+      script.src = url.href;
+      let settled = false;
+      const timer = window.setTimeout(function () {
+        finish('불러오기가 지연되고 있습니다. 인터넷 연결과 파일을 확인한 뒤 새로고침해 주세요.');
+      }, 20000);
+      function finish(error) {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        script.onload = null;
+        script.onerror = null;
+        const batches = window[book.global];
+        book.error = error || validateBatches(batches);
+        book.days = book.error ? [] : makeDays(batches);
+        book.total = book.days.length ? book.days[book.days.length - 1].end : 0;
+        resolve();
+      }
+      script.onload = function () { finish(null); };
+      script.onerror = function () {
+        finish('단어 데이터를 읽지 못했습니다. index.html과 같은 폴더에 파일이 있는지 확인한 뒤 새로고침해 주세요.');
+      };
+      document.head.appendChild(script);
+    });
+  }
+  const revision = String(Date.now());
+  Promise.all(Object.keys(notebooks).map(function (level) {
+    return loadNotebook(notebooks[level], revision);
+  })).then(function () {
+    window.addEventListener('hashchange', function () { render(true); });
+    render(false);
+  });
 }());

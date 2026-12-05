@@ -72,3 +72,6 @@ h1 { font-size:32px; line-height:1.3; letter-spacing:-1px; font-weight:750; }
   .day-nav a,.day-nav .disabled { padding-left:12px; padding-right:12px; }
 }
 @media(prefers-reduced-motion:reduce) { * { transition:none !important; } }
+
+/* 등급 선택에도 기존 Day 카드 디자인을 사용합니다. */
+.level-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
