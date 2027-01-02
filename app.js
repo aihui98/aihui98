@@ -1,14 +1,9 @@
-/* 공통 화면 코드. 단어 추가는 words-n3.js 또는 words-n2.js에서만 합니다. */
+/* 단어장 등록은 notebooks.js, 단어 추가는 해당 단어장의 데이터 파일에서 합니다. */
 (function () {
   'use strict';
   const PAGE_SIZE = 30;
-  const fields = ['kanji', 'furigana', 'meaning', 'example', 'translation'];
-  const labels = {kanji:'한자', furigana:'후리가나', meaning:'뜻', example:'예문', translation:'예문 해석'};
-  const visible = {kanji:true, furigana:true, meaning:true, example:true, translation:true};
-  const notebooks = {
-    n3: {label:'JLPT N3', file:'words-n3.js', global:'VOCAB_N3_BATCHES'},
-    n2: {label:'JLPT N2', file:'words-n2.js', global:'VOCAB_N2_BATCHES'}
-  };
+  const notebooks = window.VOCAB_NOTEBOOKS;
+  const maskedFields = new Set();
   const app = document.getElementById('app');
   const controls = document.getElementById('controls');
 
@@ -27,7 +22,7 @@
     return days;
   }
 
-  function validateBatches(batches) {
+  function validateBatches(batches, fields = notebooks.n3.fields) {
     if (!Array.isArray(batches)) return '단어 데이터 배열이 없거나 형식이 잘못되었습니다.';
     let expectedId = 1;
     const batchIds = new Set();
@@ -48,11 +43,11 @@
           return expectedId + '번째 단어의 형식이 잘못되었습니다.';
         }
         if (!Number.isSafeInteger(word.id) || word.id !== expectedId) {
-          return expectedId + '번째 단어의 id를 확인해 주세요. 각 등급은 1번부터 중복·누락 없이 이어져야 합니다.';
+          return expectedId + '번째 단어의 id를 확인해 주세요. 각 단어장은 1번부터 중복·누락 없이 이어져야 합니다.';
         }
         for (const field of fields) {
-          if (typeof word[field] !== 'string' || !word[field].trim()) {
-            return word.id + '번 단어의 ' + labels[field] + ' 항목이 비어 있거나 문자열이 아닙니다.';
+          if (typeof word[field.key] !== 'string' || !word[field.key].trim()) {
+            return word.id + '번 단어의 ' + field.label + ' 항목이 비어 있거나 문자열이 아닙니다.';
           }
         }
         for (const field of ['note', 'sourceRomaji', 'sourceMeaning']) {
@@ -73,10 +68,12 @@
   function parseRoute(hash) {
     const legacy = /^#day-([1-9]\d*)$/.exec(hash);
     if (legacy) return {level:'n3', day:Number(legacy[1])};
-    const match = /^#(n3|n2)(?:\/day-([1-9]\d*))?$/.exec(hash);
-    if (match) return {level:match[1], day:match[2] ? Number(match[2]) : null};
-    const parent = /^#(n3|n2)(?:\/|$)/.exec(hash);
-    return {level:parent ? parent[1] : null, day:null};
+    const match = /^#([a-z0-9-]+)(?:\/(.*))?$/.exec(hash);
+    if (!match || !Object.prototype.hasOwnProperty.call(notebooks, match[1])) {
+      return {level:null, day:null};
+    }
+    const day = /^day-([1-9]\d*)$/.exec(match[2]);
+    return {level:match[1], day:day ? Number(day[1]) : null};
   }
 
   // 기존 makeDays API를 유지하며 데이터/URL 검증에도 사용할 수 있게 합니다.
@@ -95,7 +92,7 @@
   }
   function intro(title, eyebrow) {
     const node = el('section', 'intro');
-    node.appendChild(el('div', 'eyebrow', eyebrow || 'MY JAPANESE NOTEBOOK'));
+    node.appendChild(el('div', 'eyebrow', eyebrow || 'MY LANGUAGE NOTEBOOK'));
     node.appendChild(el('h1', '', title));
     return node;
   }
@@ -110,56 +107,99 @@
     card.appendChild(arrow);
     return card;
   }
+  function showContent(...nodes) {
+    app.textContent = '';
+    app.append(...nodes);
+  }
+  function countText(book) {
+    return '총 ' + book.total.toLocaleString('ko-KR') + '개 · ' + book.days.length + (book.days.length === 1 ? ' Day' : ' Days');
+  }
   function showHome() {
     controls.hidden = true;
     const heading = intro('오늘도, 한 단어씩.');
     heading.appendChild(el('p', '', '공부할 단어장을 골라 주세요.'));
-    const list = el('nav', 'day-list level-list');
-    list.setAttribute('aria-label', 'JLPT 등급 선택');
-    Object.keys(notebooks).forEach(function (level) {
-      const book = notebooks[level];
-      const detail = book.error ? '데이터를 확인해 주세요' : '총 ' + book.total + '개 · ' + book.days.length + ' Days';
-      list.appendChild(selectionCard(book.label, detail, '#' + level));
-    });
-    app.replaceChildren(heading, list);
-    document.title = '일본어 단어장';
+    const groups = new Map();
+    showContent(heading);
+    for (const [level, book] of Object.entries(notebooks)) {
+      if (!groups.has(book.language)) {
+        const section = el('section', 'language-group');
+        const list = el('nav', 'day-list level-list');
+        list.setAttribute('aria-label', book.language + ' 단어장 선택');
+        section.append(el('h2', 'language-name', book.language), list);
+        groups.set(book.language, list);
+        app.appendChild(section);
+      }
+      const detail = book.error ? '데이터를 확인해 주세요' : countText(book);
+      groups.get(book.language).appendChild(selectionCard(book.label, detail, '#' + level));
+    }
+    document.title = '언어 단어장';
   }
   function showList(level) {
     controls.hidden = true;
     const book = notebooks[level];
-    const heading = intro(book.label);
+    const heading = intro(book.label, book.language);
     heading.prepend(link('← 단어장 선택', '#', 'back-link'));
     if (book.error) {
       const message = el('p', 'error', book.file + ': ' + book.error);
       message.setAttribute('role', 'alert');
       heading.appendChild(message);
-      app.replaceChildren(heading);
+      showContent(heading);
     } else {
-      heading.appendChild(el('p', '', '총 ' + book.total + '개 · ' + book.days.length + ' Days'));
+      heading.appendChild(el('p', '', countText(book)));
       heading.appendChild(el('p', '', book.days.length ? 'Day를 고르고, 원하는 항목을 가리며 읽어 보세요.' : '아직 등록된 단어가 없습니다.'));
       const list = el('nav', 'day-list');
       list.setAttribute('aria-label', book.label + ' 전체 Day 목록');
       book.days.forEach(function (day) {
         list.appendChild(selectionCard('Day ' + day.number, day.start + '–' + day.end + ' · ' + day.words.length + '개', '#' + level + '/day-' + day.number));
       });
-      app.replaceChildren(heading, list);
+      showContent(heading, list);
     }
-    document.title = book.label + ' · 일본어 단어장';
+    document.title = book.label + ' · ' + book.language + ' 단어장';
   }
   function maskField(node, field) {
-    const masked = !visible[field];
+    const masked = maskedFields.has(field);
     node.classList.toggle('is-masked', masked);
     // CSS와 접근성 트리에서 함께 숨깁니다. 칸의 높이는 유지합니다.
     node.querySelector('.field-content').setAttribute('aria-hidden', String(masked));
-    if (masked) node.setAttribute('aria-label', labels[field] + ' 숨김');
+    if (masked) node.setAttribute('aria-label', field.label + ' 숨김');
     else node.removeAttribute('aria-label');
   }
-  function fieldNode(field, text, word) {
-    const node = el('div', 'field ' + field);
-    node.dataset.field = field;
-    const content = el('div', 'field-content', text);
-    if (field === 'kanji' || field === 'furigana' || field === 'example') content.lang = 'ja';
-    if (field === 'meaning' && word.note) {
+  function showControls(book) {
+    controls.hidden = false;
+    controls.setAttribute('aria-label', book.label + ' 단어 표시 설정');
+    const grid = controls.querySelector('.toggle-grid');
+    grid.textContent = '';
+    for (const field of book.fields) {
+      const button = el('button', 'toggle', field.label + ' ');
+      button.type = 'button';
+      button.dataset.field = field.key;
+      if (field.label.length > 8) button.classList.add('wide');
+      const status = el('span');
+      button.appendChild(status);
+      function updateButton() {
+        const visible = !maskedFields.has(field);
+        button.setAttribute('aria-pressed', String(visible));
+        status.textContent = visible ? 'ON' : 'OFF';
+      }
+      button.addEventListener('click', function () {
+        if (maskedFields.has(field)) maskedFields.delete(field);
+        else maskedFields.add(field);
+        updateButton();
+        for (const node of app.querySelectorAll('.field')) {
+          if (node.dataset.field === field.key) maskField(node, field);
+        }
+      });
+      updateButton();
+      grid.appendChild(button);
+    }
+  }
+  function fieldNode(field, word) {
+    const node = el('div', 'field');
+    node.dataset.field = field.key;
+    node.dataset.type = field.type;
+    node.lang = field.lang || 'ko';
+    const content = el('div', 'field-content', word[field.key]);
+    if (field.note && word.note) {
       content.appendChild(el('span', 'note' + (word.note.includes('확인 필요') ? ' review' : ''), word.note));
     }
     node.appendChild(content);
@@ -181,8 +221,7 @@
   }
   function showDay(level, day) {
     const book = notebooks[level];
-    controls.hidden = false;
-    controls.setAttribute('aria-label', book.label + ' 단어 표시 설정');
+    showControls(book);
     const heading = el('section', 'study-heading');
     heading.appendChild(link('← ' + book.label + ' 전체 Day 목록', '#' + level, 'back-link'));
     const row = el('div', 'day-title-row');
@@ -194,15 +233,17 @@
       const card = el('article', 'word-card');
       card.setAttribute('aria-label', '단어 ' + (day.start + i));
       card.appendChild(el('p', 'word-number', String(day.start + i).padStart(3, '0')));
-      ['kanji', 'furigana', 'meaning'].forEach(function (field) { card.appendChild(fieldNode(field, word[field], word)); });
-      const examples = el('div', 'example-group');
-      examples.appendChild(fieldNode('example', word.example, word));
-      examples.appendChild(fieldNode('translation', word.translation, word));
-      card.appendChild(examples);
+      let group = card;
+      for (const field of book.fields) {
+        if (field.type === 'example' || field.type === 'translation') {
+          if (group === card) group = card.appendChild(el('div', 'example-group'));
+        } else group = card;
+        group.appendChild(fieldNode(field, word));
+      }
       list.appendChild(card);
     });
-    app.replaceChildren(heading, nav(level, day, false), list, nav(level, day, true));
-    document.title = 'Day ' + day.number + ' · ' + book.label + ' · 일본어 단어장';
+    showContent(heading, nav(level, day, false), list, nav(level, day, true));
+    document.title = 'Day ' + day.number + ' · ' + book.label + ' · ' + book.language + ' 단어장';
   }
   function render(moveFocus) {
     const route = parseRoute(window.location.hash);
@@ -231,15 +272,6 @@
     }
     window.scrollTo(0, 0);
   }
-  controls.querySelectorAll('button[data-field]').forEach(function (button) {
-    button.addEventListener('click', function () {
-      const field = button.dataset.field;
-      visible[field] = !visible[field];
-      button.setAttribute('aria-pressed', String(visible[field]));
-      button.querySelector('span').textContent = visible[field] ? 'ON' : 'OFF';
-      app.querySelectorAll('.field[data-field="' + field + '"]').forEach(function (node) { maskField(node, field); });
-    });
-  });
 
   function loadNotebook(book, revision) {
     return new Promise(function (resolve) {
@@ -260,7 +292,7 @@
         script.onload = null;
         script.onerror = null;
         const batches = window[book.global];
-        book.error = error || validateBatches(batches);
+        book.error = error || validateBatches(batches, book.fields);
         book.days = book.error ? [] : makeDays(batches);
         book.total = book.days.length ? book.days[book.days.length - 1].end : 0;
         resolve();
